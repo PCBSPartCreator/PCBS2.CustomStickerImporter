@@ -13,7 +13,7 @@ A [PCBS2.XPL](https://github.com/PCBSPartCreator/PCBS2.XPL) addon that adds your
 
 Drop PNG files into a folder and they show up as a new **Custom** sticker category in the case-modding picker and in the in-game Screenshot editor. Right next to the built-in stickers. Subfolders become their own named categories, so you can organise large packs however you like. Stickers keep full colour and transparency, work when placed on a case, and survive save/reload.
 
-[✨ Features](#-features) • [🔧 Requirements](#-requirements) • [📦 Installation](#-installation) • [🗂 Folder Structure](#-folder-structure) • [🖼 Image Format](#-image-format) • [🛠 Building from Source](#-building-from-source) • [🔬 How It Works](#-how-it-works) •
+[✨ Features](#-features) • [🔧 Requirements](#-requirements) • [📦 Installation](#-installation) • [🗂 Folder Structure](#-folder-structure) • [🖼 Image Format](#-image-format) • [🛠 Building from Source](#-building-from-source) • [🔬 How It Works](#-how-it-works)
 [📖 Usage Notes](#-usage-notes) • [🐛 Troubleshooting](#-troubleshooting) • [© Credits](#-credits)
 
 </div>
