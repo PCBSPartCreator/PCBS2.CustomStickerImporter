@@ -1,6 +1,6 @@
 <div align="center">
-  
-# Custom Sticker Importer
+
+<img src="assets/icon.png" alt="CustomStickerImporter Logo"  width="400" />
 
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/PCBSPartCreator/CustomStickerImporter/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/PCBSPartCreator/CustomStickerImporter/blob/main/LICENSE)
@@ -298,6 +298,6 @@ Most issues can be diagnosed from `CustomStickerImporter.log` in the addon folde
 
 <div align="center">
   
-**Made with ❤️ by anonymus637**
-
+**Made with ❤️ by anonymus637**  
+<sub>Parts of this project and its documentation were created with the help of AI.</sub>
 </div>
