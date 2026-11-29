@@ -2,21 +2,37 @@
 
 <img src="assets/icon.png" alt="CustomStickerImporter Logo"  width="320" />
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/PCBSPartCreator/CustomStickerImporter/releases)
+[![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)](https://github.com/PCBSPartCreator/CustomStickerImporter/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/PCBSPartCreator/CustomStickerImporter/blob/main/LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey.svg)](https://github.com/PCBSPartCreator/CustomStickerImporter/blob/main)
 [![Game](https://img.shields.io/badge/game-PC%20Building%20Simulator%202-orange.svg)](https://www.pcbuildingsim.com/)
-[![Loader](https://img.shields.io/badge/loader-PCBS2.XPL-8A2BE2.svg)](https://github.com/PCBSPartCreator/PCBS2.XPL)
+[![Loader](https://img.shields.io/badge/loader-PCBS2.XPL%201.0.6%2B-8A2BE2.svg)](https://github.com/PCBSPartCreator/PCBS2.XPL)
 [![C++](https://img.shields.io/badge/C%2B%2B-14-00599C.svg?logo=cplusplus)](https://github.com/PCBSPartCreator/CustomStickerImporter/blob/main)
 
 A [PCBS2.XPL](https://github.com/PCBSPartCreator/PCBS2.XPL) addon that adds your own PNG images as case stickers in PC Building Simulator 2.
 
-Drop PNG files into a folder and they show up as a new **Custom** sticker category in the case-modding picker and in the in-game Screenshot editor. Right next to the built-in stickers. Subfolders become their own named categories, so you can organise large packs however you like. Stickers keep full colour and transparency, work when placed on a case, and survive save/reload.
+Drop PNG files into a folder and they show up as a new **Custom** sticker category in the case-modding picker and in the in-game Screenshot editor, right next to the built-in stickers. Subfolders become their own named categories, so you can organise large packs however you like. Stickers keep full colour and transparency, work when placed on a case, and survive save/reload.
 
-[✨ Features](#-features) • [🔧 Requirements](#-requirements) • [📦 Installation](#-installation) • [🗂 Folder Structure](#-folder-structure) • [🖼 Image Format](#-image-format) • [🛠 Building from Source](#-building-from-source) [🔬 How It Works](#-how-it-works) •
+[🆕 What's New](#-whats-new-in-101) • [✨ Features](#-features) • [🔧 Requirements](#-requirements) • [📦 Installation](#-installation) • [🗂 Folder Structure](#-folder-structure) • [🖼 Image Format](#-image-format) • [🛠 Building from Source](#-building-from-source) • [🔬 How It Works](#-how-it-works) •
 [📖 Usage Notes](#-usage-notes) • [🐛 Troubleshooting](#-troubleshooting) • [© Credits](#-credits)
 
 </div>
+
+## 🆕 What's New in 1.0.1
+
+**New**
+- Folders and file names with umlauts and other special characters are handled correctly (full Unicode paths).
+- No Visual C++ Redistributable needed anymore - the runtime is linked statically.
+- The DLL's file properties now show version `1.0.1.0`, author and a short description.
+- Folders that would clash with the game (stock sticker group names, the reserved root category name, linked folders) are skipped with a clear log message instead of causing trouble.
+
+**Improved**
+- Initialisation runs on a background thread and waits for `GameAssembly.dll`, so it no longer slows down game startup. PNGs are decoded in the background too.
+- Hooks are disabled and removed and GC handles are released on shutdown, so the addon cleans up properly when the game closes.
+- The log is much shorter: one line per step with a `[+]` / `[*]` / `[!]` / `[-]` tag, ending in a summary of how many stickers are ready and how many failed.
+- The sticker folder is found from the DLL's own location instead of a hardcoded `addons\CustomStickerImporter` path.
+- `StickerRegistry.txt` uses a simple `001 = name` format.
+- If a hook or a game class is missing, only the affected part is turned off (for example the Screenshot editor or category titles), and an unexpected fault disables custom stickers for that session instead of taking the game down.
 
 ## ✨ Features
 
@@ -25,6 +41,9 @@ Any PNG in the addon folder becomes a usable case sticker, shown alongside the g
 
 ✅ **Automatic categories from folders**  
 Root-level PNGs form the Custom category. Each subfolder with at least one PNG becomes its own category named after the folder.
+
+✅ **Any folder and file name**  
+Umlauts, accents and other special characters work in folder names, file names and the game's install path.
 
 ✅ **Full colour + transparency**  
 Stickers are decoded to true-colour RGBA and are not forced through the game's monochrome/branded tint.
@@ -42,17 +61,19 @@ Runs as a native PCBS2.XPL addon and shares the loader's hook engine.
 No config file to edit - the folder *is* the configuration.
 
 ✅ **Lightweight & self-contained**  
-A single small DLL. PNG decoding uses the Windows Imaging Component already present on every Windows install.
+A single small DLL with no Visual C++ Redistributable needed. PNG decoding uses the Windows Imaging Component already present on every Windows install.
 
-✅ **Detailed logging**  
-Per-file and per-category status written to `CustomStickerImporter.log` in the addon folder.
+✅ **Fast, quiet startup**  
+Loads in the background without holding up the game, and cleans up after itself on exit.
+
+✅ **Clear logging**  
+`CustomStickerImporter.log` in the addon folder gives a short, tagged summary of what loaded, what was skipped and why.
 
 ## 🔧 Requirements
 
-- **Game**: [PC Building Simulator 2](https://store.epicgames.com/p/pc-building-simulator-2)
-- **Loader**: [PCBS2.XPL](https://github.com/PCBSPartCreator/PCBS2.XPL) installed and working
+- **Game**: [PC Building Simulator 2](https://store.epicgames.com/p/pc-building-simulator-2) v1.18.x
+- **Loader**: [PCBS2.XPL](https://github.com/PCBSPartCreator/PCBS2.XPL) v1.0.6 or newer, installed and working
 - **OS**: Windows 10 / 11 (x64)
-- **Runtime**: [Visual C++ Redistributable 2015-2026](https://visualstudio.microsoft.com/de/downloads/) (usually already installed)
 
 ## 📦 Installation
 
@@ -64,12 +85,12 @@ In short, place its `version.dll` next to `PCBS2.exe` and launch the game once s
 ### Step 2: Install the addon
 
 1. Download the latest release.
-2. Copy the DLL so it sits at:  
+2. Extract it so the DLL sits at:  
   
    ```
    ...\PCBuildingSimulator2\addons\CustomStickerImporter\CustomStickerImporter.dll
    ```
-   The folder name matters - PCBS2.XPL scans `addons/` and the addon reads its PNGs from its own `addons/CustomStickerImporter/` folder.
+   The addon reads its PNGs from the folder its DLL is in, wherever the game is installed.
 
 ### Step 3: Add your stickers
 
@@ -78,26 +99,25 @@ In short, place its `version.dll` next to `PCBS2.exe` and launch the game once s
 
 ### Verification
 
-The addon writes `CustomStickerImporter.log` inside `addons\CustomStickerImporter\`. A healthy run looks like this:
+The addon writes `CustomStickerImporter.log` inside `addons\CustomStickerImporter\`. A healthy run looks roughly like this (lines and numbers vary with your setup):
 
 ```
-[CustomStickerImporter] Initializing...
-[CustomStickerImporter] Sticker root folder: ...\addons\CustomStickerImporter
-[CustomStickerImporter] Loaded PNG: ...\logo.png -> category 'Custom', sticker 'logo' size=512x512
-[CustomStickerImporter] Total custom sticker categories loaded: 2, stickers: 7 (root: 4, folders: 3).
-[CustomStickerImporter] Sticker index map saved: 7 entry(ies).
-[CustomStickerImporter] IL2CPP / Unity bridge ready.
-[CustomStickerImporter] Hooked CaseModUI.GetFilteredStickerGroups (via XPL).
-[CustomStickerImporter] Initialized.
+========================================
+CustomStickerImporter v1.0.1
+[+] PCBS2.XPL hook service found
+[+] IL2CPP bridge ready
+[+] Stickers: 7 in 2 categories (root: 4)
+[*] Sticker registry saved: 7 entries
+[+] Textures pre-built: 7/7
+[+] Ready
 ```
 
-Then, the first time you open the sticker picker:
-
-```
-[CustomStickerImporter] EnsureStickersBuilt: building textures on first runtime sticker request.
-[CustomStickerImporter] Texture build complete: 7 ready, 0 failed
-[CustomStickerImporter] Managed custom sticker categories ready: 2 group(s), 7 sticker(s).
-```
+| Tag   | Meaning                                                      |
+| ----- | ------------------------------------------------------------ |
+| `[+]` | Step succeeded                                               |
+| `[*]` | Information                                                  |
+| `[!]` | Something was skipped or a feature is limited - read the line |
+| `[-]` | Error - custom stickers (or part of them) are disabled        |
 
 ## 🗂 Folder Structure
 
@@ -110,23 +130,27 @@ addons\CustomStickerImporter\
   Logos\                  <- a category named "Logos"
     amd.png
     intel.png
-  Memes\                  <- a category named "Memes"
-    doge.png
+  Café Racer\             <- a category named "Café Racer"
+    rücklicht.png
 ```
 
 Rules:
 
 - **PNGs directly in the root** join the **Custom** category.
-- **Each immediate subfolder** that contains at least one PNG becomes a category named exactly after the folder.
+- **Each immediate subfolder** that contains at least one PNG becomes a category named exactly after the folder. Special characters are fine.
 - **Empty folders**, or a root with no PNGs, produce no category.
-- Only **one level** of subfolders is scanned. PNGs nested deeper are ignored.
+- Only **one level** of subfolders is scanned. Deeper folders are ignored and noted in the log.
+- **Skipped folders** (with a `[!]` line in the log):
+  - a subfolder that uses the name reserved for root-level stickers (the **Custom** category),
+  - a subfolder named like one of the game's own sticker groups - rename it,
+  - linked folders (symlinks / junctions).
 - **Picker order**: Custom first, then subfolder categories in alphabetical order.
 
 The addon also keeps two of its own files in this folder - `CustomStickerImporter.log` and `StickerRegistry.txt` (see [Note 4](#note-4-stickerregistrytxt-and-stable-slots)). Leave `StickerRegistry.txt` in place; it is what keeps your placed stickers pointing at the right image.
 
 ## 🖼 Image Format
 
-- **Format**: PNG only (`.png`). Other image types are ignored.
+- **Format**: PNG only (`.png`). Other image types are ignored; broken PNGs are skipped and listed in the log.
 - **Name**: The file name without `.png` is the sticker's display name (e.g. `my logo.png` → "my logo"). Non-ASCII names are supported.
 - **Colour**: Images are decoded to full RGBA. Transparency is preserved, and stickers are shown in full colour rather than tinted.
 - **Size**: Any reasonable resolution up to 8192×8192. Square, power-of-two textures look best in the picker, but are not required.
@@ -147,7 +171,9 @@ The addon also keeps two of its own files in this folder - `CustomStickerImporte
 3. Set the configuration to **Release / x64**.
 4. Build. The output is `CustomStickerImporter.dll`.
 
-No third-party libraries are vendored. PNG decoding uses the Windows Imaging Component (`windowscodecs.lib`, `ole32.lib`), which ship with Windows and are linked via `#pragma comment` in the source. Hooking is done entirely through PCBS2.XPL's exported `XPL_CreateHook`, resolved at runtime with `GetProcAddress` - so there is **no MinHook dependency and no import library** to add. The project targets x64 only, matching the game's 64-bit IL2CPP build.
+The Release build links the C++ runtime statically (`/MT`), which is why users don't need the Visual C++ Redistributable. Keep it that way if you change the project settings.
+
+No third-party libraries are vendored. PNG decoding uses the Windows Imaging Component (`windowscodecs.lib`, `ole32.lib`), which ship with Windows and are linked via `#pragma comment` in the source. Hooking is done entirely through PCBS2.XPL's exported `XPL_CreateHook`, `XPL_DisableHook` and `XPL_RemoveHook`, resolved at runtime with `GetProcAddress` - so there is **no MinHook dependency and no import library** to add. The project targets x64 only, matching the game's 64-bit IL2CPP build.
 
 ### Project Layout
 
@@ -158,24 +184,30 @@ No third-party libraries are vendored. PNG decoding uses the Windows Imaging Com
 
 ## 🔬 How It Works
 
-PC Building Simulator 2 is a 64-bit Unity IL2CPP game. Custom Sticker Importer loads as a PCBS2.XPL addon and uses the loader's hook engine to feed the game its own textures wherever a sticker is requested. It never patches game files on disk and never constructs game data from scratch beyond the sticker objects it needs - it hands the game real Unity `Texture2D` objects built from your PNGs and lets the game's own UI and placement code do the rest.
+PC Building Simulator 2 is a 64-bit Unity IL2CPP game. Custom Sticker Importer loads as a PCBS2.XPL addon and uses the loader's hook engine to feed the game its own textures wherever a sticker is requested. It never patches game files on disk - it hands the game real Unity `Texture2D` objects built from your PNGs and lets the game's own UI and placement code do the rest.
 
-1. **Load** - PCBS2.XPL calls `XPL_Initialize`. The addon scans `addons/CustomStickerImporter/`, reads every PNG (validating the header and size), and groups them into categories by folder.
-2. **Assign stable slots** - Each sticker is matched against `StickerRegistry.txt` and given a permanent index, so previously placed stickers keep the exact image they had. New stickers take the next free slot; removed ones keep their slot reserved.
-3. **Bridge & hook** - The addon resolves the IL2CPP runtime and the game's sticker classes, then installs its hooks through `XPL_CreateHook`. No MinHook of its own is initialised.
-4. **Build lazily** - The first time the sticker picker actually asks for groups (on the main thread, with the GPU available), each PNG is decoded to RGBA via WIC and uploaded into a `Texture2D`; a `CaseStickerGroup` is built per category. Doing this on first use - not during early startup - avoids the blank-texture problem of building before the graphics device is ready.
-5. **Serve** - Hooks on the sticker picker append the custom categories to the list, resolve names and thumbnails, force the correct texture when a sticker is placed on the case or restored from a save, and fill the Screenshot editor's separate sticker cache. To the game, the custom stickers behave like built-in ones.
+1. **Start in the background** - PCBS2.XPL calls `XPL_Initialize`, which only starts a worker thread and returns, so game startup isn't held up. The worker finds the addon folder from the DLL's own path and waits until `GameAssembly.dll` is loaded.
+2. **Scan & decode** - The folder is scanned with Unicode paths (root + one level of subfolders). Each PNG is validated and grouped into a category; decoding to RGBA happens on a background thread. If that thread can't start, PNGs are decoded on first use instead.
+3. **Assign stable slots** - Each sticker is matched against `StickerRegistry.txt` (`001 = name` lines) and given a permanent number, so previously placed stickers keep the exact image they had.
+4. **Bridge & hook** - The addon resolves the IL2CPP runtime and the game's sticker classes, then installs its hooks through `XPL_CreateHook`. If an optional hook is missing, only that part (UI text, Screenshot editor, …) is turned off.
+5. **Build textures** - Once the game is ready, each decoded image is uploaded into a `Texture2D` and one `CaseStickerGroup` is built per category. Building is retried if the game isn't ready yet.
+6. **Serve** - Hooks on the sticker picker append the custom categories, resolve names and thumbnails, force the correct texture when a sticker is placed or restored from a save, and fill the Screenshot editor's separate sticker cache. To the game, the custom stickers behave like built-in ones.
+7. **Shut down** - On `XPL_Shutdown` the hooks are disabled and removed through PCBS2.XPL and all GC handles are freed.
 
 ### Technical Flow
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Load Phase  (XPL_Initialize)                                 │
+│ Load Phase  (XPL_Initialize → background thread)             │
 ├──────────────────────────────────────────────────────────────┤
-│   Scan addons/CustomStickerImporter/ (root + subfolders)     │
+│   Locate addon folder from the DLL path                      │
 │        │                                                     │
 │        ▼                                                     │
-│   Read PNG bytes, validate, group into categories            │
+│   Wait for GameAssembly.dll                                  │
+│        │                                                     │
+│        ▼                                                     │
+│   Scan folder (Unicode), validate PNGs, build categories     │
+│   Decode PNGs to RGBA on a decode thread                     │
 │        │                                                     │
 │        ▼                                                     │
 │   Assign stable indices from StickerRegistry.txt             │
@@ -186,9 +218,9 @@ PC Building Simulator 2 is a 64-bit Unity IL2CPP game. Custom Sticker Importer l
                               │
                               ▼
 ┌──────────────────────────────────────────────────────────────┐
-│ Build Phase  (first sticker-picker query, main thread)       │
+│ Build Phase  (once the game is ready, retried if needed)     │
 ├──────────────────────────────────────────────────────────────┤
-│   Decode each PNG (WIC → RGBA32) → Texture2D (SetPixels32)   │
+│   Upload decoded images → Texture2D                          │
 │        │                                                     │
 │        ▼                                                     │
 │   Build one CaseStickerGroup per category                    │
@@ -206,13 +238,29 @@ PC Building Simulator 2 is a 64-bit Unity IL2CPP game. Custom Sticker Importer l
 │   • Force custom texture on placement & save-restore         │
 │   • Fill the Screenshot editor's sticker cache               │
 └──────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌──────────────────────────────────────────────────────────────┐
+│ Shutdown  (XPL_Shutdown)                                     │
+├──────────────────────────────────────────────────────────────┤
+│   Disable + remove hooks via PCBS2.XPL, free GC handles      │
+└──────────────────────────────────────────────────────────────┘
 ```
+
+### Hooked Methods
+
+| Area              | Methods                                                                                                        |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| Sticker picker    | `GetFilteredStickerGroups`, `UpdateStickerScroller`, `SetStickerGroup`, `AddStickerToUI`, `AddStickerToHierarcy` |
+| Names & textures  | `IndexedSticker.GrabTexture`, `IndexedSticker.get_name`, `IndexedSticker.get_isBranded`, `GetLocalisedString`, `GetTextureByType`, `GetTextureName` |
+| Placed stickers   | `GetStickerFromPrim`, `HasLoadedSticker`                                                                       |
+| Screenshot editor | `ScreenshotMenu.LoadStickers`, `ScreenshotMenu.LoadBufferedItems`                                              |
 
 ## 📖 Usage Notes
 
 ### Note 1: Adding categories
 
-To create a category, just make a subfolder inside `addons\CustomStickerImporter\` and put PNGs in it. The folder name is the category name shown in the picker. Loose PNGs in the root always belong to the **Custom** category.
+To create a category, just make a subfolder inside `addons\CustomStickerImporter\` and put PNGs in it. The folder name is the category name shown in the picker. Loose PNGs in the root always belong to the **Custom** category. Don't name a folder like one of the game's own sticker groups - it will be skipped.
 
 ### Note 2: Adding or removing stickers
 
@@ -224,7 +272,7 @@ The display name is the file name without the extension. Rename the file to rena
 
 ### Note 4: StickerRegistry.txt and stable slots
 
-Saved builds reference a sticker by a numeric slot, not by file name. `StickerRegistry.txt` (created automatically in the addon folder) maps each sticker - keyed by `category/filename` - to a permanent slot number:
+Saved builds reference a sticker by a numeric slot, not by file name. `StickerRegistry.txt` (created automatically in the addon folder) maps each sticker to a permanent slot number, one `001 = name` line per sticker:
 
 - Known stickers keep their number.
 - New stickers get the next free number.
@@ -240,9 +288,13 @@ The in-game Screenshot editor has its own sticker system separate from the case-
 
 To share a pack, zip your PNGs (keeping any subfolder structure) and have others extract them into their own `addons\CustomStickerImporter\` folder. Don't share `StickerRegistry.txt` - each install manages its own slots.
 
+### Note 7: Removing the addon
+
+Delete the `addons\CustomStickerImporter\` folder. Custom stickers only exist while the addon is loaded, so any custom sticker on a saved build disappears from that build.
+
 ## 🐛 Troubleshooting
 
-Most issues can be diagnosed from `CustomStickerImporter.log` in the addon folder. Check it first.
+Most issues can be diagnosed from `CustomStickerImporter.log` in the addon folder. Check it first - every `[!]` and `[-]` line says what was skipped or disabled.
 
 ### The addon doesn't load
 
@@ -250,19 +302,29 @@ Most issues can be diagnosed from `CustomStickerImporter.log` in the addon folde
 
 **Solutions**:
 
-- Confirm the DLL is at `addons\CustomStickerImporter\CustomStickerImporter.dll` (exact folder name).
+- Confirm the DLL is inside its own folder under `addons\`, e.g. `addons\CustomStickerImporter\CustomStickerImporter.dll`.
 - Confirm PCBS2.XPL itself is installed and working - check its log lists `CustomStickerImporter` under loaded addons.
-- If the log shows `XPL_CreateHook export not found; is PCBS2.XPL up to date?`, update PCBS2.XPL - this addon needs a loader version that exports the shared hook service.
+- If the log shows `[-] PCBS2.XPL hook service not found.` or `[!] PCBS2.XPL hook service found (pre-1.0.6, no disable/remove)`, update PCBS2.XPL to v1.0.6 or newer.
+- If the log shows `[-] GameAssembly.dll not found.`, the addon is running in the wrong process or the game install is incomplete.
 
 ### No custom stickers appear
 
-**Symptoms**: The addon loads and logs stickers, but no **Custom** category shows in the picker.
+**Symptoms**: The addon loads, but no **Custom** category shows in the picker.
 
 **Solutions**:
 
-- Check the log's `Total custom sticker categories loaded: ...` line. If it shows `0`, the folder had no valid PNGs - confirm the files are real `.png` images directly in `addons\CustomStickerImporter\` or a subfolder.
-- Look for `Ignored invalid PNG:` or `Failed to read PNG:` lines pointing at a specific file.
+- Check the `[+] Stickers: … in … categories` line. If it says `0`, or you see `[*] No stickers found; hooks not installed`, the folder had no valid PNGs - confirm the files are real `.png` images directly in the addon folder or a subfolder.
+- Look for `[!] Ignored invalid PNG:` or `[!] Failed to read PNG:` lines pointing at a specific file.
+- Look for `[!] Category '…' uses the name of a stock sticker group and was skipped` or `[!] PNGs in folder '…' skipped` - rename that folder.
 - Make sure you're looking at the case **sticker** picker; the category is named **Custom** (plus any subfolder names).
+
+### Stickers missing only in the Screenshot editor, or category titles are empty
+
+**Symptoms**: Stickers work on the case, but not in the Screenshot editor, or a category tab shows no title.
+
+**Solutions**:
+
+- Look for `[!] Screenshot menu hooks incomplete` or `[!] UI text hooks incomplete`. A game update probably changed those methods - open an [issue](https://github.com/PCBSPartCreator/CustomStickerImporter/issues) with the log attached.
 
 ### A sticker shows as a white shape
 
@@ -279,19 +341,20 @@ Most issues can be diagnosed from `CustomStickerImporter.log` in the addon folde
 **Solutions**:
 
 - This is what `StickerRegistry.txt` prevents - make sure it still exists in the addon folder and wasn't deleted. If it was deleted, slots get re-assigned and existing saves can shift. Restore it from a backup if you have one, otherwise re-place the affected stickers.
+- If the log shows `[!] Could not write StickerRegistry.txt`, check that the addon folder isn't read-only.
 
-### "Class not found" in the log
+### "Class not found" or "custom stickers disabled" in the log
 
-**Symptoms**: Log lines like `CustomCaseManager class not found` or `CaseSticker class not found`.
+**Symptoms**: Lines like `[-] Class not found: …`, `[-] Core hook missing; custom stickers disabled.` or `[-] Fault in …; custom stickers disabled for this session.`
 
 **Solutions**:
 
-- A game update likely changed the internal layout. Watch the repository for an updated release, or open an [issue](https://github.com/PCBSPartCreator/CustomStickerImporter/issues) with the log attached.
+- A game update likely changed the internal layout. The game keeps running, but custom stickers are off for that session. Watch the repository for an updated release, or open an [issue](https://github.com/PCBSPartCreator/CustomStickerImporter/issues) with the log attached.
 - Confirm you're running the official Epic Games build of the game.
 
 ## © Credits
 
-- **[PCBS2.XPL](https://github.com/PCBSPartCreator/PCBS2.XPL)** - the mod loader that hosts this addon and provides the shared `XPL_CreateHook` hooking service
+- **[PCBS2.XPL](https://github.com/PCBSPartCreator/PCBS2.XPL)** - the mod loader that hosts this addon and provides the shared hooking service
 - **Windows Imaging Component** - built-in Windows PNG decoding (`windowscodecs`)
 
 ---
